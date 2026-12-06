@@ -53,7 +53,7 @@ target_link_libraries(raytracer PRIVATE raytracer_core)
 add_custom_target(run
     COMMAND $<TARGET_FILE:raytracer>
     DEPENDS raytracer
-    WORKING_DIRECTORY ${PROJECT_SOURCE_DIR}
+    WORKING_DIRECTORY ${PROJECT_BINARY_DIR}
     USES_TERMINAL
 )
 
