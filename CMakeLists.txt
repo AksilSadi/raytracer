@@ -15,6 +15,7 @@ add_library(raytracer_core
     src/image/image.cpp
     src/material/material.cpp
     src/math/vector.cpp
+    src/output/jpeg_saver.cpp
     src/output/png_saver.cpp
     src/render/camera.cpp
     src/render/trace.cpp
@@ -29,12 +30,20 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/lvandeve/lodepng.git
     GIT_TAG        7b2893e35891c0c85bee5595caafaf3c2044b409
 )
-FetchContent_MakeAvailable(lodepng)
+FetchContent_Declare(
+    stb
+    GIT_REPOSITORY https://github.com/nothings/stb.git
+    GIT_TAG        f0569113c93ad095470c54bf34a17b36646bbbb5
+)
+FetchContent_MakeAvailable(lodepng stb)
 
 add_library(lodepng STATIC ${lodepng_SOURCE_DIR}/lodepng.cpp)
 target_include_directories(lodepng PUBLIC ${lodepng_SOURCE_DIR})
 
-target_link_libraries(raytracer_core PRIVATE lodepng)
+add_library(stb_headers INTERFACE)
+target_include_directories(stb_headers SYSTEM INTERFACE "${stb_SOURCE_DIR}")
+
+target_link_libraries(raytracer_core PRIVATE lodepng stb_headers)
 
 add_executable(raytracer
     src/main.cpp

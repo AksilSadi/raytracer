@@ -7,6 +7,7 @@ add_executable(raytracer_tests
     image/test_image.cpp
     material/test_material.cpp
     math/test_vector.cpp
+    output/test_jpeg_saver.cpp
     output/test_png_saver.cpp
     render/test_camera.cpp
     render/test_trace.cpp
@@ -17,6 +18,6 @@ target_include_directories(raytracer_tests PRIVATE
     "${PROJECT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}"
 )
-target_link_libraries(raytracer_tests PRIVATE raytracer_core Catch2::Catch2WithMain lodepng)
+target_link_libraries(raytracer_tests PRIVATE raytracer_core Catch2::Catch2WithMain lodepng stb_headers)
 
 add_test(NAME raytracer_tests COMMAND raytracer_tests)
