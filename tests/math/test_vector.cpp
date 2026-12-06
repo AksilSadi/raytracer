@@ -72,6 +72,14 @@ TEST_CASE("dot product includes non-zero z coordinates") {
     CHECK(first.dot(second) == 36);
 }
 
+TEST_CASE("cross product follows the right-hand rule") {
+    const Vector first(1, 2, 3);
+    const Vector second(4, 5, 6);
+
+    requireVectorsEqual(first.cross(second), Vector(-3, 6, -3));
+    requireVectorsEqual(second.cross(first), Vector(3, -6, 3));
+}
+
 TEST_CASE("length is the magnitude of the vector") {
     const Vector vector(3, -4, 0);
 
