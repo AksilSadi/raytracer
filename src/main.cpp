@@ -16,7 +16,7 @@ int main() {
     Scene scene(Vector(-1, 1, -1));
     scene.add(std::make_unique<Sphere>(Vector(0, 0, 9), 5, Material(Colour(1, 0, 0))));
     scene.add(std::make_unique<Plane>(
-        Vector(0, -5, 0), Vector(0, 1, 0), Material(Colour(0.8, 0.8, 0.8))));
+        Vector(0, -5, 0), Vector(0, 1, 0), Material(Colour(0.8, 0.8, 0.8), 0.4)));
     scene.add(std::make_unique<Triangle>(
         Vector(4.5, -5, 7), Vector(5.8, 2, 7), Vector(7.4, -5, 7),
         Material(Colour(0.1, 0.75, 0.9))));
