@@ -16,7 +16,13 @@ static Colour traceRay(const Ray& ray, const Scene& scene, int reflectionsRemain
     }
 
     const double reflectivity = hit->material.reflectivity();
-    const Colour diffuse = (1.0 - reflectivity) * hit->material.shade(hit->normal, scene.toLight());
+    const Vector toLight = scene.toLight();
+    // The sun is directional, so any forward hit along the shadow ray blocks it.
+    const bool lit = hit->normal.dot(toLight) > 0.0 &&
+                     !scene.nearestHit(rayFromSurface(*hit, toLight));
+    const Colour diffuse = lit
+        ? (1.0 - reflectivity) * hit->material.shade(hit->normal, toLight)
+        : Colour(0, 0, 0);
     if (reflectivity == 0.0 || reflectionsRemaining == 0) {
         return diffuse;
     }

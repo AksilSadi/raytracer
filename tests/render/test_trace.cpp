@@ -99,3 +99,32 @@ TEST_CASE("rays bouncing between mirrors stop after five reflections") {
     // The lit plane contributes 1/2, 1/4, and 1/8 on its three visits.
     requireColoursEqual(trace(ray, scene), Colour(0.875, 0.875, 0.875));
 }
+
+TEST_CASE("a sphere blocks the sun from one part of a floor") {
+    Scene scene(Vector(0, 1, 0));
+    const Colour floorColour(0.2, 0.4, 0.6);
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 0), Vector(0, 1, 0), Material(floorColour)));
+    scene.add(std::make_unique<Sphere>(
+        Vector(0, 2, 0), 0.5, Material(Colour(1, 0, 0))));
+
+    // Both camera rays reach the floor. Only the sun ray at x = 0 hits the sphere.
+    const Ray shadowed(Vector(0, 1, -1), Vector(0, -1, 1));
+    const Ray sunlit(Vector(2, 1, -1), Vector(0, -1, 1));
+    requireColoursEqual(trace(shadowed, scene), Colour(0, 0, 0));
+    requireColoursEqual(trace(sunlit, scene), floorColour);
+}
+
+TEST_CASE("a shadow removes direct light but keeps the reflected colour") {
+    const Ray ray(Vector(0, 0, -1), Vector(0, 0, 1));
+    Scene scene(Vector(-1, 0, -2));
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 0), Vector(1, 0, -1), Material(Colour(0, 0, 1), 0.5)));
+    scene.add(std::make_unique<Plane>(
+        Vector(2, 0, 0), Vector(-1, 0, -2), Material(Colour(1, 0, 0))));
+    scene.add(std::make_unique<Sphere>(
+        Vector(-1, 0, -2), 0.25, Material(Colour(1, 1, 1))));
+
+    // The sphere shadows the blue mirror. The red plane still faces the sun.
+    requireColoursEqual(trace(ray, scene), Colour(0.5, 0, 0));
+}
