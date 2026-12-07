@@ -45,6 +45,11 @@ ctest --preset default
 
 In PowerShell, run the last command as `.\build\raytracer.exe`.
 
+The renderer loads [the example scene](examples/scene.json) by default and
+writes `image.jpg`. Pass a scene file to render another scene, for example
+`./build/raytracer path/to/scene.json`. Relative OBJ paths in the scene are
+resolved from the directory containing that JSON file.
+
 The `run` target uses CMake to run the executable across platforms. CTest
 reports a non-zero exit status if a test fails. To run the test executable
 directly and see Catch2's output:

@@ -1,0 +1,34 @@
+{
+  "camera": {
+    "eye": [0, 0, -1],
+    "screenCentre": [0, 0, 0],
+    "screenWidth": 2
+  },
+  "image": {"width": 400, "height": 300},
+  "toLight": [-1, 1, -1],
+  "background": [0.35, 0.65, 0.95],
+  "shapes": [
+    {
+      "type": "sphere",
+      "centre": [0, 0, 9],
+      "radius": 5,
+      "material": {"colour": [1, 0, 0]}
+    },
+    {
+      "type": "plane",
+      "point": [0, -5, 0],
+      "normal": [0, 1, 0],
+      "material": {"colour": [0.8, 0.8, 0.8], "reflectivity": 0.4}
+    },
+    {
+      "type": "triangle",
+      "vertices": [[4.5, -5, 7], [5.8, 2, 7], [7.4, -5, 7]],
+      "material": {"colour": [0.1, 0.75, 0.9]}
+    },
+    {
+      "type": "mesh",
+      "path": "pyramid.obj",
+      "material": {"colour": [0.95, 0.65, 0.15]}
+    }
+  ]
+}

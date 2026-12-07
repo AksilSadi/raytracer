@@ -7,6 +7,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
 configure_file(examples/pyramid.obj examples/pyramid.obj COPYONLY)
+configure_file(examples/scene.json examples/scene.json COPYONLY)
 
 add_library(raytracer_core
     src/colour/colour.cpp
