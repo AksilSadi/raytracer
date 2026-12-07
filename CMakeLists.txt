@@ -17,6 +17,7 @@ add_library(raytracer_core
     src/geometry/triangle_mesh.cpp
     src/image/image.cpp
     src/input/obj_loader.cpp
+    src/input/scene_loader.cpp
     src/material/material.cpp
     src/math/vector.cpp
     src/output/jpeg_saver.cpp
@@ -39,7 +40,12 @@ FetchContent_Declare(
     GIT_REPOSITORY https://github.com/nothings/stb.git
     GIT_TAG        f0569113c93ad095470c54bf34a17b36646bbbb5
 )
-FetchContent_MakeAvailable(lodepng stb)
+FetchContent_Declare(
+    nlohmann_json
+    URL      https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
+    URL_HASH SHA256=42f6e95cad6ec532fd372391373363b62a14af6d771056dbfc86160e6dfff7aa
+)
+FetchContent_MakeAvailable(lodepng stb nlohmann_json)
 
 add_library(lodepng STATIC ${lodepng_SOURCE_DIR}/lodepng.cpp)
 target_include_directories(lodepng PUBLIC ${lodepng_SOURCE_DIR})
@@ -47,7 +53,7 @@ target_include_directories(lodepng PUBLIC ${lodepng_SOURCE_DIR})
 add_library(stb_headers INTERFACE)
 target_include_directories(stb_headers SYSTEM INTERFACE "${stb_SOURCE_DIR}")
 
-target_link_libraries(raytracer_core PRIVATE lodepng stb_headers)
+target_link_libraries(raytracer_core PRIVATE lodepng stb_headers nlohmann_json::nlohmann_json)
 
 add_executable(raytracer
     src/main.cpp
