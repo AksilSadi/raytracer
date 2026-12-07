@@ -2,6 +2,13 @@
 
 #include <optional>
 
+static Ray rayFromSurface(const Hit& hit, const Vector& direction) {
+    // Start just off the surface on the side the new ray travels into.
+    constexpr double surfaceOffset = 1e-6;
+    const double offset = direction.dot(hit.normal) >= 0.0 ? surfaceOffset : -surfaceOffset;
+    return Ray(hit.point + offset * hit.normal, direction);
+}
+
 static Colour traceRay(const Ray& ray, const Scene& scene, int reflectionsRemaining) {
     const std::optional<Hit> hit = scene.nearestHit(ray);
     if (!hit) {
@@ -18,10 +25,7 @@ static Colour traceRay(const Ray& ray, const Scene& scene, int reflectionsRemain
     const double normalComponent = direction.dot(hit->normal);
     const Vector reflectedDirection = direction - (2.0 * normalComponent) * hit->normal;
 
-    // Start just off the surface on the side the reflected ray travels into.
-    constexpr double surfaceOffset = 1e-6;
-    const double offset = normalComponent <= 0.0 ? surfaceOffset : -surfaceOffset;
-    const Ray reflectedRay(hit->point + offset * hit->normal, reflectedDirection);
+    const Ray reflectedRay = rayFromSurface(*hit, reflectedDirection);
     const Colour reflected = traceRay(reflectedRay, scene, reflectionsRemaining - 1);
     return diffuse + reflectivity * reflected;
 }

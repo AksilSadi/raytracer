@@ -1,5 +1,6 @@
 #include "geometry/plane.h"
 #include "geometry/sphere.h"
+#include "geometry/triangle.h"
 #include "material/material.h"
 #include "render/trace.h"
 #include "scene/scene.h"
@@ -51,11 +52,11 @@ TEST_CASE("trace returns black when the ray misses") {
 
 TEST_CASE("a tilted mirror reflects a ray towards another surface") {
     const Ray ray(Vector(0, 0, -1), Vector(0, 0, 2));
-    Scene scene(Vector(-1, 0, 0));
+    Scene scene(Vector(-1, 0, -2));
     scene.add(std::make_unique<Plane>(
         Vector(0, 0, 0), Vector(-1, 0, 1), Material(Colour(0, 0, 1), 1.0)));
     scene.add(std::make_unique<Plane>(
-        Vector(2, 0, 0), Vector(-1, 0, 0), Material(Colour(1, 0, 0))));
+        Vector(2, 0, 0), Vector(-1, 0, -2), Material(Colour(1, 0, 0))));
 
     // The mirror turns the camera ray from +z to +x, towards the red plane.
     requireColoursEqual(trace(ray, scene), Colour(1, 0, 0));
@@ -82,13 +83,18 @@ TEST_CASE("a perfect mirror reflecting empty space shows the black background") 
     requireColoursEqual(trace(ray, scene), Colour(0, 0, 0));
 }
 
-TEST_CASE("rays bouncing between two mirrors stop after five reflections") {
-    const Ray ray(Vector(0, 0, 1), Vector(0, 0, 1));
+TEST_CASE("rays bouncing between mirrors stop after five reflections") {
+    const Ray ray(Vector(0, 0, 1), Vector(1, 0, 1));
     Scene scene(Vector(0, 0, -1));
     scene.add(std::make_unique<Plane>(
         Vector(0, 0, 2), Vector(0, 0, -1), Material(Colour(1, 1, 1), 0.5)));
-    scene.add(std::make_unique<Plane>(
-        Vector(0, 0, 0), Vector(0, 0, 1), Material(Colour(1, 1, 1), 1.0)));
+    // The rear mirrors intercept bounces at x = 3, 7 and 11. Light reaches
+    // the front mirror at x = 1, 5 and 9 through the gaps between them.
+    for (double x = 3.0; x <= 11.0; x += 4.0) {
+        scene.add(std::make_unique<Triangle>(
+            Vector(x - 0.5, -0.5, 0), Vector(x + 0.5, -0.5, 0), Vector(x, 0.5, 0),
+            Material(Colour(1, 1, 1), 1.0)));
+    }
 
     // The lit plane contributes 1/2, 1/4, and 1/8 on its three visits.
     requireColoursEqual(trace(ray, scene), Colour(0.875, 0.875, 0.875));
