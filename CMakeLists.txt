@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+configure_file(examples/pyramid.obj examples/pyramid.obj COPYONLY)
+
 add_library(raytracer_core
     src/colour/colour.cpp
     src/geometry/plane.cpp

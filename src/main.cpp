@@ -2,6 +2,8 @@
 #include "geometry/plane.h"
 #include "geometry/sphere.h"
 #include "geometry/triangle.h"
+#include "geometry/triangle_mesh.h"
+#include "input/obj_loader.h"
 #include "material/material.h"
 #include "output/jpeg_saver.h"
 #include "render/camera.h"
@@ -20,6 +22,8 @@ int main() {
     scene.add(std::make_unique<Triangle>(
         Vector(4.5, -5, 7), Vector(5.8, 2, 7), Vector(7.4, -5, 7),
         Material(Colour(0.1, 0.75, 0.9))));
+    scene.add(std::make_unique<TriangleMesh>(
+        loadObj("examples/pyramid.obj", Material(Colour(0.95, 0.65, 0.15)))));
     Image image = camera.render(scene, 400, 300);
     std::string path = "image.jpg";
     JpegSaver saver;
