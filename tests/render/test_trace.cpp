@@ -1,3 +1,4 @@
+#include "geometry/plane.h"
 #include "geometry/sphere.h"
 #include "material/material.h"
 #include "render/trace.h"
@@ -5,6 +6,7 @@
 #include "test_helpers.h"
 
 #include <catch2/catch_test_macros.hpp>
+#include <cmath>
 #include <memory>
 
 TEST_CASE("trace returns full colour when the hit faces the sun") {
@@ -45,4 +47,49 @@ TEST_CASE("trace returns black when the ray misses") {
     const Colour pixel = trace(ray, scene);
 
     requireColoursEqual(pixel, Colour(0, 0, 0));
+}
+
+TEST_CASE("a tilted mirror reflects a ray towards another surface") {
+    const Ray ray(Vector(0, 0, -1), Vector(0, 0, 2));
+    Scene scene(Vector(-1, 0, 0));
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 0), Vector(-1, 0, 1), Material(Colour(0, 0, 1), 1.0)));
+    scene.add(std::make_unique<Plane>(
+        Vector(2, 0, 0), Vector(-1, 0, 0), Material(Colour(1, 0, 0))));
+
+    // The mirror turns the camera ray from +z to +x, towards the red plane.
+    requireColoursEqual(trace(ray, scene), Colour(1, 0, 0));
+}
+
+TEST_CASE("a partly reflective surface blends its diffuse and reflected colours") {
+    const Ray ray(Vector(0, 0, -1), Vector(0, 0, 1));
+    Scene scene(Vector(-1, 0, -2));
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 0), Vector(1, 0, -1), Material(Colour(0, 0, 1), 0.25)));
+    scene.add(std::make_unique<Plane>(
+        Vector(2, 0, 0), Vector(-1, 0, 0), Material(Colour(1, 0, 0))));
+
+    // The red and blue surfaces receive 1/sqrt(5) and 1/sqrt(10) of full light.
+    requireColoursEqual(trace(ray, scene), Colour(0.25 / std::sqrt(5.0), 0, 0.75 / std::sqrt(10.0)));
+}
+
+TEST_CASE("a perfect mirror reflecting empty space shows the black background") {
+    const Ray ray(Vector(0, 0, -1), Vector(0, 0, 1));
+    Scene scene(Vector(0, 0, -1));
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 0), Vector(0, 0, -1), Material(Colour(1, 1, 1), 1.0)));
+
+    requireColoursEqual(trace(ray, scene), Colour(0, 0, 0));
+}
+
+TEST_CASE("rays bouncing between two mirrors stop after five reflections") {
+    const Ray ray(Vector(0, 0, 1), Vector(0, 0, 1));
+    Scene scene(Vector(0, 0, -1));
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 2), Vector(0, 0, -1), Material(Colour(1, 1, 1), 0.5)));
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 0), Vector(0, 0, 1), Material(Colour(1, 1, 1), 1.0)));
+
+    // The lit plane contributes 1/2, 1/4, and 1/8 on its three visits.
+    requireColoursEqual(trace(ray, scene), Colour(0.875, 0.875, 0.875));
 }
