@@ -14,6 +14,7 @@ add_library(raytracer_core
     src/geometry/triangle.cpp
     src/geometry/triangle_mesh.cpp
     src/image/image.cpp
+    src/input/obj_loader.cpp
     src/material/material.cpp
     src/math/vector.cpp
     src/output/jpeg_saver.cpp

@@ -6,6 +6,7 @@ add_executable(raytracer_tests
     geometry/test_triangle.cpp
     geometry/test_triangle_mesh.cpp
     image/test_image.cpp
+    input/test_obj_loader.cpp
     material/test_material.cpp
     math/test_vector.cpp
     output/test_jpeg_saver.cpp
