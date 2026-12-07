@@ -50,6 +50,11 @@ writes `image.jpg`. Pass a scene file to render another scene, for example
 `./build/raytracer path/to/scene.json`. Relative OBJ paths in the scene are
 resolved from the directory containing that JSON file.
 
+Render the official Set 1 scene and models with
+`./build/raytracer examples/set-1/set.json`. The source assets are from the
+[Raytracer RFC client
+set](https://github.com/glassworks/raytracer-rfc/tree/663652d2ac1a68d8f34bc67b97c950c45e7d4c67/client/set-1).
+
 The `run` target uses CMake to run the executable across platforms. CTest
 reports a non-zero exit status if a test fails. To run the test executable
 directly and see Catch2's output:

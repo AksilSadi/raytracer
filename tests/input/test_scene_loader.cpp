@@ -34,6 +34,63 @@ TEST_CASE("a scene file supplies the camera, image size, sun and sky") {
     requireVectorsEqual(ray.direction(), Vector(5, 5, 1));
 }
 
+TEST_CASE("a client scene file supplies object vectors and rendering settings") {
+    std::istringstream input(R"({
+        "image": {"width": 1920, "height": 1080},
+        "camera": {
+            "eye": {"x": 0, "y": 0, "z": -1},
+            "screenCentre": {"x": 0, "y": 0, "z": 0},
+            "screenWidth": 1
+        },
+        "reflections": 4,
+        "ambient": 0.1,
+        "background": {"r": 0.45, "g": 0.62, "b": 0.85},
+        "sun": {"direction": {"x": 1, "y": -1.5, "z": 0.8}},
+        "objects": [{
+            "type": "sphere",
+            "name": "mirror",
+            "position": {"x": -2.7, "y": 0, "z": 8},
+            "radius": 1,
+            "material": {
+                "colour": {"r": 0.1, "g": 0.4, "b": 0.45},
+                "reflectivity": 0.6
+            }
+        }]
+    })");
+    const SceneSetup setup = loadScene(input);
+    const std::optional<Hit> hit = setup.scene.nearestHit(
+        Ray(Vector(-2.7, 0, -1), Vector(0, 0, 1)));
+
+    CHECK(setup.width == 1920);
+    CHECK(setup.height == 1080);
+    CHECK(setup.scene.reflections() == 4);
+    CHECK(setup.scene.ambient() == 0.1);
+    requireColoursEqual(setup.scene.backgroundColour(), Colour(0.45, 0.62, 0.85));
+    requireVectorsEqual(setup.scene.toLight(), Vector(-1, 1.5, -0.8).normalised());
+    REQUIRE(hit.has_value());
+    requireVectorsEqual(hit->point, Vector(-2.7, 0, 7));
+    requireColoursEqual(hit->material.colour(), Colour(0.1, 0.4, 0.45));
+    CHECK(hit->material.reflectivity() == 0.6);
+}
+
+TEST_CASE("the official Set 1 scene and models load") {
+    const SceneSetup setup = loadScene("../examples/set-1/set.json");
+    const std::optional<Hit> cubeHit = setup.scene.nearestHit(
+        Ray(Vector(2.7, 0, -1), Vector(0, 0, 1)));
+    const std::optional<Hit> mirrorHit = setup.scene.nearestHit(
+        Ray(Vector(-2.7, 0, -1), Vector(0, 0, 1)));
+
+    CHECK(setup.width == 1920);
+    CHECK(setup.height == 1080);
+    CHECK(setup.scene.reflections() == 4);
+    CHECK(setup.scene.ambient() == 0.1);
+    REQUIRE(cubeHit.has_value());
+    requireVectorsEqual(cubeHit->point, Vector(2.7, 0, 7));
+    REQUIRE(mirrorHit.has_value());
+    requireColoursEqual(mirrorHit->material.colour(), Colour(0.1, 0.35, 0.5));
+    CHECK(mirrorHit->material.reflectivity() == 0.6);
+}
+
 TEST_CASE("a scene file builds primitives with their materials") {
     std::string shape;
     double reflectivity = 0.0;

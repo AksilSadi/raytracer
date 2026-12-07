@@ -47,15 +47,30 @@ static int imageDimension(const Json& value, const std::string& field) {
     return static_cast<int>(result);
 }
 
-static std::array<double, 3> components(const Json& value, const std::string& field) {
-    if (!value.is_array() || value.size() != 3) {
-        throw std::runtime_error(field + " must contain three numbers");
+static std::array<double, 3> vectorComponents(const Json& value, const std::string& field) {
+    if (value.is_array() && value.size() == 3) {
+        return {number(value[0], field), number(value[1], field), number(value[2], field)};
     }
-    return {number(value[0], field), number(value[1], field), number(value[2], field)};
+    if (value.is_object() && value.contains("x") && value.contains("y") && value.contains("z")) {
+        return {number(value.at("x"), field), number(value.at("y"), field),
+                number(value.at("z"), field)};
+    }
+    throw std::runtime_error(field + " must contain three numbers");
+}
+
+static std::array<double, 3> colourComponents(const Json& value, const std::string& field) {
+    if (value.is_array() && value.size() == 3) {
+        return {number(value[0], field), number(value[1], field), number(value[2], field)};
+    }
+    if (value.is_object() && value.contains("r") && value.contains("g") && value.contains("b")) {
+        return {number(value.at("r"), field), number(value.at("g"), field),
+                number(value.at("b"), field)};
+    }
+    throw std::runtime_error(field + " must contain three numbers");
 }
 
 static Vector vectorFromJson(const Json& value, const std::string& field) {
-    const auto xyz = components(value, field);
+    const auto xyz = vectorComponents(value, field);
     return Vector(xyz[0], xyz[1], xyz[2]);
 }
 
@@ -69,7 +84,7 @@ static Vector directionFromJson(const Json& value, const std::string& field) {
 }
 
 static Colour colourFromJson(const Json& value, const std::string& field) {
-    const auto rgb = components(value, field);
+    const auto rgb = colourComponents(value, field);
     return Colour(rgb[0], rgb[1], rgb[2]);
 }
 
@@ -80,18 +95,40 @@ static Material materialFromJson(const Json& data) {
     return Material(colourFromJson(data.at("colour"), "material.colour"), reflectivity);
 }
 
+static int reflectionCount(const Json& value) {
+    const double result = number(value, "reflections");
+    if ((!value.is_number_integer() && !value.is_number_unsigned()) || result < 0 ||
+        result > std::numeric_limits<int>::max()) {
+        throw std::runtime_error("reflections must be a non-negative integer in range");
+    }
+    return static_cast<int>(result);
+}
+
+static double ambientLevel(const Json& value) {
+    const double result = number(value, "ambient");
+    if (result < 0.0 || result > 1.0) {
+        throw std::runtime_error("ambient must be between zero and one");
+    }
+    return result;
+}
+
 static std::unique_ptr<Shape> shapeFromJson(const Json& data,
-                                           const std::filesystem::path& directory) {
+                                           const std::filesystem::path& directory,
+                                           bool clientFormat) {
     const std::string type = data.at("type").get<std::string>();
     const Material material = materialFromJson(data.at("material"));
     if (type == "sphere") {
+        const char* positionField = clientFormat ? "position" : "centre";
+        const char* field = clientFormat ? "sphere.position" : "sphere.centre";
         return std::make_unique<Sphere>(
-            vectorFromJson(data.at("centre"), "sphere.centre"),
+            vectorFromJson(data.at(positionField), field),
             positiveNumber(data.at("radius"), "sphere.radius"), material);
     }
     if (type == "plane") {
+        const char* positionField = clientFormat ? "position" : "point";
+        const char* field = clientFormat ? "plane.position" : "plane.point";
         return std::make_unique<Plane>(
-            vectorFromJson(data.at("point"), "plane.point"),
+            vectorFromJson(data.at(positionField), field),
             directionFromJson(data.at("normal"), "plane.normal"), material);
     }
     if (type == "triangle") {
@@ -105,11 +142,17 @@ static std::unique_ptr<Shape> shapeFromJson(const Json& data,
             vectorFromJson(vertices[2], "triangle.vertices[2]"), material);
     }
     if (type == "mesh") {
-        const std::string path = data.at("path").get<std::string>();
+        const char* pathField = clientFormat ? "obj" : "path";
+        const std::string path = data.at(pathField).get<std::string>();
         if (path.empty()) {
-            throw std::runtime_error("mesh.path must not be empty");
+            throw std::runtime_error(clientFormat ? "mesh.obj must not be empty"
+                                                  : "mesh.path must not be empty");
         }
-        return std::make_unique<TriangleMesh>(loadObj((directory / path).string(), material));
+        const Vector position = clientFormat
+            ? vectorFromJson(data.at("position"), "mesh.position")
+            : Vector(0, 0, 0);
+        return std::make_unique<TriangleMesh>(
+            loadObj((directory / path).string(), material, position));
     }
     throw std::runtime_error("Unknown shape type '" + type + "'");
 }
@@ -117,6 +160,7 @@ static std::unique_ptr<Shape> shapeFromJson(const Json& data,
 SceneSetup loadScene(std::istream& input, const std::filesystem::path& directory) {
     try {
         const Json data = Json::parse(input);
+        const bool clientFormat = data.contains("objects");
         const Json& cameraData = data.at("camera");
         const Camera camera(
             vectorFromJson(cameraData.at("eye"), "camera.eye"),
@@ -133,13 +177,24 @@ SceneSetup loadScene(std::istream& input, const std::filesystem::path& directory
         const Colour background = data.contains("background")
             ? colourFromJson(data.at("background"), "background")
             : Colour(0, 0, 0);
-        Scene scene(directionFromJson(data.at("toLight"), "toLight"), background);
-        const Json& shapes = data.at("shapes");
+        const Vector toLight = clientFormat
+            ? -1.0 * directionFromJson(data.at("sun").at("direction"), "sun.direction")
+            : directionFromJson(data.at("toLight"), "toLight");
+        const double ambient = data.contains("ambient")
+            ? ambientLevel(data.at("ambient"))
+            : 0.0;
+        const int reflections = data.contains("reflections")
+            ? reflectionCount(data.at("reflections"))
+            : 5;
+        Scene scene(toLight, background, ambient, reflections);
+        const Json& shapes = data.at(clientFormat ? "objects" : "shapes");
         if (!shapes.is_array()) {
-            throw std::runtime_error("shapes must be an array");
+            throw std::runtime_error(clientFormat
+                ? "objects must be an array"
+                : "shapes must be an array");
         }
         for (const Json& shape : shapes) {
-            scene.add(shapeFromJson(shape, directory));
+            scene.add(shapeFromJson(shape, directory, clientFormat));
         }
         return {camera, std::move(scene), width, height};
     } catch (const Json::parse_error& error) {

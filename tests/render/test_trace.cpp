@@ -68,6 +68,16 @@ TEST_CASE("a mirror reflects the scene's sky when its reflected ray misses") {
     requireColoursEqual(trace(ray, scene), sky);
 }
 
+TEST_CASE("a scene can disable reflections") {
+    const Colour sky(0.25, 0.5, 0.875);
+    Scene scene(Vector(0, 0, -1), sky, 0.0, 0);
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 0), Vector(0, 0, -1), Material(Colour(1, 1, 1), 1.0)));
+    const Ray ray(Vector(0, 0, -1), Vector(0, 0, 1));
+
+    requireColoursEqual(trace(ray, scene), Colour(0, 0, 0));
+}
+
 TEST_CASE("a tilted mirror reflects a ray towards another surface") {
     const Ray ray(Vector(0, 0, -1), Vector(0, 0, 2));
     Scene scene(Vector(-1, 0, -2));
@@ -131,6 +141,16 @@ TEST_CASE("a sphere blocks the sun from one part of a floor") {
     const Ray sunlit(Vector(2, 1, -1), Vector(0, -1, 1));
     requireColoursEqual(trace(shadowed, scene), Colour(0, 0, 0));
     requireColoursEqual(trace(sunlit, scene), floorColour);
+}
+
+TEST_CASE("ambient light keeps shadowed surfaces from becoming black") {
+    const Colour floorColour(0.2, 0.4, 0.6);
+    Scene scene(Vector(0, -1, 0), Colour(0, 0, 0), 0.1, 0);
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 0), Vector(0, 1, 0), Material(floorColour)));
+    const Ray ray(Vector(0, 1, -1), Vector(0, -1, 1));
+
+    requireColoursEqual(trace(ray, scene), Colour(0.02, 0.04, 0.06));
 }
 
 TEST_CASE("a shadow removes direct light but keeps the reflected colour") {

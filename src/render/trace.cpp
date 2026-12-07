@@ -20,9 +20,11 @@ static Colour traceRay(const Ray& ray, const Scene& scene, int reflectionsRemain
     // The sun is directional, so any forward hit along the shadow ray blocks it.
     const bool lit = hit->normal.dot(toLight) > 0.0 &&
                      !scene.nearestHit(rayFromSurface(*hit, toLight));
-    const Colour diffuse = lit
-        ? (1.0 - reflectivity) * hit->material.shade(hit->normal, toLight)
+    const Colour direct = lit
+        ? hit->material.shade(hit->normal, toLight)
         : Colour(0, 0, 0);
+    const Colour diffuse = (1.0 - reflectivity) *
+        (direct + scene.ambient() * hit->material.colour());
     if (reflectivity == 0.0 || reflectionsRemaining == 0) {
         return diffuse;
     }
@@ -37,6 +39,5 @@ static Colour traceRay(const Ray& ray, const Scene& scene, int reflectionsRemain
 }
 
 Colour trace(const Ray& ray, const Scene& scene) {
-    constexpr int maxReflections = 5;
-    return traceRay(ray, scene, maxReflections);
+    return traceRay(ray, scene, scene.reflections());
 }

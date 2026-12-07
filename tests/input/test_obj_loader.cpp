@@ -68,13 +68,30 @@ TEST_CASE("OBJ uses relative position indices and ignores texture and normal ref
     requireVectorsEqual(hit->normal, Vector(0, 0, -1));
 }
 
+TEST_CASE("OBJ quadrilateral faces are triangulated and translated") {
+    std::istringstream input(
+        "v 0 0 4\n"
+        "v 0 2 4\n"
+        "v 2 2 4\n"
+        "v 2 0 4\n"
+        "f 1/1/1 2/2/1 3/3/1 4/4/1\n");
+    const TriangleMesh mesh = loadObj(input, Material(Colour(1, 0, 0)), Vector(10, 0, 0));
+    const std::optional<Hit> hit = mesh.hit(Ray(Vector(10.5, 1.5, -1), Vector(0, 0, 1)));
+
+    CHECK(mesh.triangleCount() == 2);
+    REQUIRE(hit.has_value());
+    requireVectorsEqual(hit->point, Vector(10.5, 1.5, 4));
+}
+
 TEST_CASE("OBJ reports invalid faces with their line number") {
     const std::string vertices = "v 0 0 4\nv 0 2 4\nv 2 2 4\nv 2 0 4\n";
     const Material material(Colour(1, 1, 1));
 
-    SECTION("a polygon needs triangulating") {
-        std::istringstream input(vertices + "f 1 2 3 4\n");
-        REQUIRE_THROWS_WITH(loadObj(input, material), "OBJ line 5: expected a triangular face");
+    SECTION("a face needs at least three vertices") {
+        std::istringstream input(vertices + "f 1 2\n");
+        REQUIRE_THROWS_WITH(
+            loadObj(input, material),
+            "OBJ line 5: expected at least three face vertices");
     }
     SECTION("a positive index refers beyond the defined vertices") {
         std::istringstream input(vertices + "f 1 2 5\n");

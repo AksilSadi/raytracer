@@ -8,6 +8,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 configure_file(examples/pyramid.obj examples/pyramid.obj COPYONLY)
 configure_file(examples/scene.json examples/scene.json COPYONLY)
+file(COPY examples/set-1 DESTINATION "${PROJECT_BINARY_DIR}/examples")
 
 add_library(raytracer_core
     src/colour/colour.cpp
