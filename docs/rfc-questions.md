@@ -8,6 +8,6 @@
   when it reaches that limit?
 
 The current renderer uses `(1 - reflectivity) * diffuse + reflectivity * reflected`
-with an untinted reflection. A reflected ray that misses returns the black
-background. After five reflections, the final hit contributes its diffuse
-share only.
+with an untinted reflection. A reflected ray that misses returns the scene's
+background colour, which defaults to black. After five reflections, the final
+hit contributes its diffuse share only.

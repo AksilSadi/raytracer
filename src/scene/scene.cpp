@@ -2,11 +2,15 @@
 
 #include <utility>
 
-Scene::Scene(const Vector& toLight)
-    : _toLight(toLight.normalised()) {}
+Scene::Scene(const Vector& toLight, const Colour& backgroundColour)
+    : _toLight(toLight.normalised()), _backgroundColour(backgroundColour) {}
 
 Vector Scene::toLight() const {
     return _toLight;
+}
+
+Colour Scene::backgroundColour() const {
+    return _backgroundColour;
 }
 
 void Scene::add(std::unique_ptr<Shape> shape) {

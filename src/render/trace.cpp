@@ -12,7 +12,7 @@ static Ray rayFromSurface(const Hit& hit, const Vector& direction) {
 static Colour traceRay(const Ray& ray, const Scene& scene, int reflectionsRemaining) {
     const std::optional<Hit> hit = scene.nearestHit(ray);
     if (!hit) {
-        return Colour(0, 0, 0);
+        return scene.backgroundColour();
     }
 
     const double reflectivity = hit->material.reflectivity();

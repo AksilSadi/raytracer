@@ -50,6 +50,24 @@ TEST_CASE("trace returns black when the ray misses") {
     requireColoursEqual(pixel, Colour(0, 0, 0));
 }
 
+TEST_CASE("a camera ray that misses sees the scene's sky colour") {
+    const Colour sky(0.25, 0.5, 0.875);
+    const Scene scene(Vector(0, 0, -1), sky);
+    const Ray ray(Vector(0, 0, -1), Vector(0, 0, 1));
+
+    requireColoursEqual(trace(ray, scene), sky);
+}
+
+TEST_CASE("a mirror reflects the scene's sky when its reflected ray misses") {
+    const Colour sky(0.25, 0.5, 0.875);
+    Scene scene(Vector(0, 0, -1), sky);
+    scene.add(std::make_unique<Plane>(
+        Vector(0, 0, 0), Vector(0, 0, -1), Material(Colour(1, 1, 1), 1.0)));
+    const Ray ray(Vector(0, 0, -1), Vector(0, 0, 1));
+
+    requireColoursEqual(trace(ray, scene), sky);
+}
+
 TEST_CASE("a tilted mirror reflects a ray towards another surface") {
     const Ray ray(Vector(0, 0, -1), Vector(0, 0, 2));
     Scene scene(Vector(-1, 0, -2));
