@@ -14,4 +14,5 @@ private:
     double _b;
 };
 
+Colour operator+(const Colour& left, const Colour& right);
 Colour operator*(double t, const Colour& colour);
