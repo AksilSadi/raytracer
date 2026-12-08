@@ -11,6 +11,8 @@ public:
 
     Ray rayThroughPixel(int column, int row, int width, int height) const;
     Image render(const Scene& scene, int width, int height) const;
+    Image renderTile(const Scene& scene, int imageWidth, int imageHeight,
+                     int tileX, int tileY, int tileWidth, int tileHeight) const;
 
 private:
     Vector _eye;
