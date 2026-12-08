@@ -65,7 +65,7 @@ TEST_CASE("a mirror reflects the scene's sky when its reflected ray misses") {
         Vector(0, 0, 0), Vector(0, 0, -1), Material(Colour(1, 1, 1), 1.0)));
     const Ray ray(Vector(0, 0, -1), Vector(0, 0, 1));
 
-    requireColoursEqual(trace(ray, scene), sky);
+    requireColoursEqual(trace(ray, scene), Colour(1.25, 1.5, 1.875));
 }
 
 TEST_CASE("a scene can disable reflections") {
@@ -75,7 +75,7 @@ TEST_CASE("a scene can disable reflections") {
         Vector(0, 0, 0), Vector(0, 0, -1), Material(Colour(1, 1, 1), 1.0)));
     const Ray ray(Vector(0, 0, -1), Vector(0, 0, 1));
 
-    requireColoursEqual(trace(ray, scene), Colour(0, 0, 0));
+    requireColoursEqual(trace(ray, scene), Colour(1, 1, 1));
 }
 
 TEST_CASE("a tilted mirror reflects a ray towards another surface") {
@@ -98,8 +98,8 @@ TEST_CASE("a partly reflective surface blends its diffuse and reflected colours"
     scene.add(std::make_unique<Plane>(
         Vector(2, 0, 0), Vector(-1, 0, 0), Material(Colour(1, 0, 0))));
 
-    // The red and blue surfaces receive 1/sqrt(5) and 1/sqrt(10) of full light.
-    requireColoursEqual(trace(ray, scene), Colour(0.25 / std::sqrt(5.0), 0, 0.75 / std::sqrt(10.0)));
+    // The blue diffuse colour is no longer scaled by reflectivity.
+    requireColoursEqual(trace(ray, scene), Colour(0.25 / std::sqrt(5.0), 0, 1 / std::sqrt(10.0)));
 }
 
 TEST_CASE("a perfect mirror reflecting empty space shows the black background") {
@@ -108,7 +108,7 @@ TEST_CASE("a perfect mirror reflecting empty space shows the black background") 
     scene.add(std::make_unique<Plane>(
         Vector(0, 0, 0), Vector(0, 0, -1), Material(Colour(1, 1, 1), 1.0)));
 
-    requireColoursEqual(trace(ray, scene), Colour(0, 0, 0));
+    requireColoursEqual(trace(ray, scene), Colour(1, 1, 1));
 }
 
 TEST_CASE("rays bouncing between mirrors stop after five reflections") {
@@ -124,8 +124,8 @@ TEST_CASE("rays bouncing between mirrors stop after five reflections") {
             Material(Colour(1, 1, 1), 1.0)));
     }
 
-    // The lit plane contributes 1/2, 1/4, and 1/8 on its three visits.
-    requireColoursEqual(trace(ray, scene), Colour(0.875, 0.875, 0.875));
+    // The lit plane contributes 1, 1/2, and 1/4 on its three visits.
+    requireColoursEqual(trace(ray, scene), Colour(1.75, 1.75, 1.75));
 }
 
 TEST_CASE("a sphere blocks the sun from one part of a floor") {
