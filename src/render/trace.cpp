@@ -23,8 +23,7 @@ static Colour traceRay(const Ray& ray, const Scene& scene, int reflectionsRemain
     const Colour direct = lit
         ? hit->material.shade(hit->normal, toLight)
         : Colour(0, 0, 0);
-    const Colour diffuse = (1.0 - reflectivity) *
-        (direct + scene.ambient() * hit->material.colour());
+    const Colour diffuse = direct + scene.ambient() * hit->material.colour();
     if (reflectivity == 0.0 || reflectionsRemaining == 0) {
         return diffuse;
     }
