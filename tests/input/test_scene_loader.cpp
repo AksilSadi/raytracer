@@ -74,7 +74,8 @@ TEST_CASE("a client scene file supplies object vectors and rendering settings") 
 }
 
 TEST_CASE("the official Set 1 scene and models load") {
-    const SceneSetup setup = loadScene("../examples/set-1/set.json");
+    const SceneSetup setup = loadScene(
+        std::filesystem::path(RAYTRACER_SOURCE_DIR) / "examples/set-1/set.json");
     const std::optional<Hit> cubeHit = setup.scene.nearestHit(
         Ray(Vector(2.7, 0, -1), Vector(0, 0, 1)));
     const std::optional<Hit> mirrorHit = setup.scene.nearestHit(

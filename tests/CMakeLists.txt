@@ -10,6 +10,7 @@ add_executable(raytracer_tests
     input/test_scene_loader.cpp
     material/test_material.cpp
     math/test_vector.cpp
+    network/test_handshake.cpp
     output/test_jpeg_saver.cpp
     output/test_png_saver.cpp
     render/test_camera.cpp
@@ -20,6 +21,9 @@ add_executable(raytracer_tests
 target_include_directories(raytracer_tests PRIVATE
     "${PROJECT_SOURCE_DIR}/src"
     "${CMAKE_CURRENT_SOURCE_DIR}"
+)
+target_compile_definitions(raytracer_tests PRIVATE
+    RAYTRACER_SOURCE_DIR="${PROJECT_SOURCE_DIR}"
 )
 target_link_libraries(raytracer_tests PRIVATE raytracer_core Catch2::Catch2WithMain lodepng stb_headers)
 

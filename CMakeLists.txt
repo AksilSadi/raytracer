@@ -6,6 +6,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+find_package(Threads REQUIRED)
+
 configure_file(examples/pyramid.obj examples/pyramid.obj COPYONLY)
 configure_file(examples/scene.json examples/scene.json COPYONLY)
 file(COPY examples/set-1 DESTINATION "${PROJECT_BINARY_DIR}/examples")
@@ -22,6 +24,10 @@ add_library(raytracer_core
     src/input/scene_loader.cpp
     src/material/material.cpp
     src/math/vector.cpp
+    src/network/controller.cpp
+    src/network/protocol.cpp
+    src/network/tcp_socket.cpp
+    src/network/worker.cpp
     src/output/jpeg_saver.cpp
     src/output/png_saver.cpp
     src/render/camera.cpp
@@ -29,6 +35,10 @@ add_library(raytracer_core
     src/scene/scene.cpp
 )
 target_include_directories(raytracer_core PUBLIC include src)
+target_link_libraries(raytracer_core PUBLIC Threads::Threads)
+if(WIN32)
+    target_link_libraries(raytracer_core PRIVATE ws2_32)
+endif()
 
 include(FetchContent)
 

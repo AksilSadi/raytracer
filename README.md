@@ -55,6 +55,25 @@ Render the official Set 1 scene and models with
 [Raytracer RFC client
 set](https://github.com/glassworks/raytracer-rfc/tree/663652d2ac1a68d8f34bc67b97c950c45e7d4c67/client/set-1).
 
+## Local worker connection
+
+After `make build`, use two terminals from the repository root in the Dev
+Container. Start the controller in the first terminal:
+
+```sh
+./build/raytracer controller 5000
+```
+
+Start the worker in the second:
+
+```sh
+./build/raytracer worker 127.0.0.1 5000 raytracer alice
+```
+
+The controller listens on all interfaces and prints a connection ID after a
+valid hello. The worker keeps the connection open and retries after a
+disconnect. Press Ctrl+C in each terminal to stop it.
+
 The `run` target uses CMake to run the executable across platforms. CTest
 reports a non-zero exit status if a test fails. To run the test executable
 directly and see Catch2's output:
