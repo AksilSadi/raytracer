@@ -4,12 +4,12 @@
 
 #include <lodepng.h>
 
-#include <cmath>
+#include <algorithm>
 #include <stdexcept>
 #include <vector>
 
 static unsigned char toByte(double value) {
-    return static_cast<unsigned char>(std::lround(value * 255));
+    return static_cast<unsigned char>(std::clamp(value, 0.0, 1.0) * 255);
 }
 
 void PngSaver::save(const Image& image, const std::string& path) const {
